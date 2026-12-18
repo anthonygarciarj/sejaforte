@@ -290,7 +290,7 @@ select.f-sel,.f-in{font:16px Barlow,sans-serif;min-height:42px;border:1px solid 
   <section class="f-card wide"><h3>Seis meses, oito fases</h3><p class="small">Cada fase repete o ciclo de 4 semanas do PDF (calibrar, variar, mudar o ritmo, comparar) e muda uma só variável. A, B e C são a base; D e E são extras e ajustam o volume dos outros dias. Toque numa anilha para abrir a sessão.</p><div id="f-cal"></div><div class="key"><span>Anel: a fazer</span><span>Cheia: feita</span><span>Pontilhada: extra</span></div><div class="f-act" id="f-cyc"></div></section>
   <section class="f-card"><h3>Kettlebells</h3><p class="small">Cadastre os pesos que você tem. Calibre cada um separadamente, com poucas repetições fáceis. Enquanto nenhum estiver marcado como carga manejável, o agachamento cálice (02), a remada (04) e o terra (05) ficam desativados.</p><div id="f-kbs"></div><div class="f-row2" style="margin-top:8px"><label for="f-kbin" class="small">Peso</label><input class="f-in" id="f-kbin" type="number" inputmode="decimal" min="1" max="80" step="0.5" placeholder="kg"><button class="btn" id="f-kbadd">Adicionar</button></div></section>
   <section class="f-card"><h3>Segurança</h3><p>Interrompa o treino diante de dor aguda ou tontura. Dor no peito, desmaio ou falta de ar intensa e incomum exigem atendimento de emergência.</p><p class="small">As imagens dos exercícios foram geradas por IA e aguardam revisão de um profissional. Os máximos de 50 flexões e 10 barras são autorrelatados; a carga nunca é deduzida do seu peso ou das flexões.</p></section>
-  <section class="f-card"><h3>Seus dados</h3><p class="small" id="f-dstat"></p><div class="f-act"><button class="btn" id="f-exp">Exportar JSON</button><button class="btn" id="f-copy">Copiar JSON</button><button class="btn" id="f-del">Apagar histórico</button></div><p class="small" id="f-dmsg" role="status"></p></section>
+  <section class="f-card"><h3>Seus dados</h3><p class="small" id="f-dstat"></p><div class="f-act"><button class="btn" id="f-exp">Exportar JSON</button><button class="btn" id="f-copy">Copiar JSON</button><button class="btn" id="f-imp">Importar JSON</button><input type="file" id="f-impf" accept=".json,application/json" hidden><button class="btn" id="f-del">Apagar histórico</button></div><p class="small" id="f-dmsg" role="status"></p></section>
 </div></main>
 <div class="f-ov" id="f-fx" role="dialog" aria-modal="true" aria-labelledby="f-fxt"><div class="f-sheet">
   <div class="f-gtop"><h2 id="f-fxt" style="margin:0"></h2><button class="btn" id="f-fxc">Fechar</button></div>
@@ -964,8 +964,30 @@ $('f-kbs').addEventListener('click',e=>{const t=e.target;if(t.dataset.kbrm!==und
 const num=v=>v===''||v==null||isNaN(+v)?null:+v;
 function sessionJSON(r){const p=r.plan||{rows:[],blocks:[]};return {data:r.date||null,ciclo:r.cyc,semana:r.wk,fase:phaseOf(r.wk).n,sessao:r.code,nome:SES[r.code].nm,modo:modeKey(r.eq),duracao_min:r.elapsed?Math.round(r.elapsed/60):null,duracao_estimada_min:p.est??null,concluida:!!r.done,esforco:r.rpe??null,puxada_com_carga_ausente:!!r.pullMissing,
   blocos:p.blocks.map(b=>({nome:b.nm,voltas:b.r,series:b.rows.flatMap((i,k)=>{const row=p.rows[i];const ps=(k===b.rows.length-1?b.rd:b.st)||null;return Array.from({length:b.r},(_,j)=>{const s=r.sets[i+'-'+j]||{};const id=s.id||row.id;return {id,exercicio:L[id].n,variante:row.v||null,volta:j+1,dose_prevista:row.dose,kg:num(s.kg),reps:num(s.reps),segundos:num(s.s),lado:L[id].uni?'cada_lado':null,pausa_s:ps,reserva:num(s.rir),observacoes:r.obs&&r.obs[i]||null}})})}))}}
-function allJSON(){return JSON.stringify({gerado_em:new Date().toISOString(),kettlebells_kg:F.cfg.kbs.map(k=>({kg:k.kg,confirmado:k.ok})),dias_por_semana:Object.fromEntries(Array.from({length:NW},(_,i)=>[i+1,wdOf(i+1)])),testes:F.cfg.tests||{},sessoes:Object.values(F.rec).filter(r=>r.date||r.done).sort((a,b)=>((a.date||'')+a.t).localeCompare((b.date||'')+b.t)).map(sessionJSON)},null,2)}
+function allJSON(){let hib=null;try{hib=JSON.parse(localStorage.getItem('ph6v2')||'null')}catch(e){}return JSON.stringify({_app:'sejaforte',_v:1,_estado:{cfg:F.cfg,rec:F.rec},_hibrido:hib,gerado_em:new Date().toISOString(),kettlebells_kg:F.cfg.kbs.map(k=>({kg:k.kg,confirmado:k.ok})),dias_por_semana:Object.fromEntries(Array.from({length:NW},(_,i)=>[i+1,wdOf(i+1)])),testes:F.cfg.tests||{},sessoes:Object.values(F.rec).filter(r=>r.date||r.done).sort((a,b)=>((a.date||'')+a.t).localeCompare((b.date||'')+b.t)).map(sessionJSON)},null,2)}
 $('f-exp').onclick=async()=>{try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(!dl){const u=URL.createObjectURL(new Blob([allJSON()],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='sejaforte-treinos.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('f-dmsg').textContent='Arquivo sejaforte-treinos.json salvo.';return}await dl.save({filename:'treino-4-semanas.json',data:allJSON()});$('f-dmsg').textContent='Arquivo treino-4-semanas.json salvo.'}catch(e){$('f-dmsg').textContent='O arquivo não foi salvo. Tente de novo ou use Copiar JSON.'}};
+function importState(o){
+  if(!o||o._app!=='sejaforte'||!o._estado||typeof o._estado.rec!=='object')throw new Error('formato');
+  const I=o._estado,ic=I.cfg||{},stamp=r=>(r&&r.date||'')+(r&&r.t||'');let n=0,kept=0;
+  Object.entries(I.rec||{}).forEach(([k,r])=>{if(!r||typeof r!=='object'||!/^c\d+-\d+[A-E]$/.test(k))return;const l=F.rec[k];
+    const take=!l||(!l.done&&r.done)||(l.done===!!r.done&&stamp(r)>stamp(l))||(!l.date&&r.date);
+    if(take){F.rec[k]=r;n++;pRec(r)}else kept++});
+  F.cfg.cyc=Math.max(F.cfg.cyc||1,ic.cyc||1);
+  F.cfg.wd=Object.assign({},ic.wd||{},F.cfg.wd||{});
+  F.cfg.tests=Object.assign({},ic.tests||{},F.cfg.tests||{});
+  F.cfg.ck=Object.assign({},ic.ck||{},F.cfg.ck||{});
+  (ic.kbs||[]).forEach(k=>{const m=F.cfg.kbs.find(x=>+x.kg===+k.kg);if(m)m.ok=m.ok||k.ok;else F.cfg.kbs.push({kg:+k.kg,ok:!!k.ok})});F.cfg.kbs.sort((a,b)=>a.kg-b.kg);
+  if(ic.cSeq&&!F.cfg.cSeq)F.cfg.cSeq=ic.cSeq;
+  pCfg();saveLocal();
+  let hib=false;if(o._hibrido&&!localStorage.getItem('ph6v2')){try{localStorage.setItem('ph6v2',JSON.stringify(o._hibrido));hib=true}catch(e){}}
+  return {n,kept,hib};
+}
+$('f-imp').onclick=()=>{$('f-impf').value='';$('f-impf').click()};
+$('f-impf').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+  try{const o=JSON.parse(await f.text());const r=importState(o);cur=nextUndone();render();
+    $('f-dmsg').textContent=`${r.n} ${r.n===1?'sessão importada':'sessões importadas'}${r.kept?`, ${r.kept} já ${r.kept===1?'estava':'estavam'} igual ou mais recente aqui`:''}. Testes, pesos e dias por semana foram somados aos daqui.${r.hib?' O programa híbrido também foi importado: a página vai recarregar.':''}`;
+    if(r.hib)setTimeout(()=>location.reload(),2500)}
+  catch(err){$('f-dmsg').textContent=err.message==='formato'?'Este arquivo não tem o formato completo. Abra o app no Claude, toque em Exportar JSON de novo e importe o arquivo novo.':'Não foi possível ler este arquivo. Escolha o .json exportado pelo app.'}};
 $('f-copy').onclick=async()=>{try{await navigator.clipboard.writeText(allJSON());$('f-dmsg').textContent='JSON copiado.'}catch(e){$('f-dmsg').textContent='Não foi possível copiar aqui. Use Exportar JSON.'}};
 let delArm=0;$('f-del').onclick=()=>{if(!delArm){delArm=1;$('f-del').textContent='Toque de novo para apagar tudo';$('f-dmsg').textContent='Isso apaga registros e respostas do plano de 4 semanas, neste aparelho e na sua conta. O programa de 6 meses não é afetado.';setTimeout(()=>{delArm=0;$('f-del').textContent='Apagar histórico'},6000);return}
   const keys=Object.keys(F.rec);F.rec={};const kbs=F.cfg.kbs;F.cfg=DEF();F.cfg.kbs=kbs;delArm=0;$('f-del').textContent='Apagar histórico';saveLocal();if(col){keys.forEach(k=>col.doc('f4r-'+k).set({}).catch(()=>{}));pCfg()}cur={wk:1,code:'A'};render();$('f-dmsg').textContent='Histórico apagado. Os pesos dos kettlebells foram mantidos.'};
