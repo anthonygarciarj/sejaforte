@@ -282,10 +282,30 @@ select.f-sel,.f-in{font:16px Barlow,sans-serif;min-height:42px;border:1px solid 
 .f-gbtn .btn{min-height:56px;border-radius:12px;font-size:17px}
 #f-gnext{background:rgb(255 255 255/.07);border-radius:10px;padding:10px 14px;margin-top:10px}
 </style>
+<style>
+#sf-auth{position:fixed;inset:0;z-index:60;background:#14171b;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;overflow-y:auto}
+#sf-auth[hidden]{display:none}
+.sfa{width:100%;max-width:380px}
+.sfa .lg{width:84px;height:84px;border-radius:50%;background:#d7263d;color:#fff;display:grid;place-items:center;font:800 34px "Barlow Condensed",sans-serif;margin-bottom:18px;box-shadow:inset 0 0 0 9px rgba(0,0,0,.18)}
+.sfa h2{font:700 44px/1 "Barlow Condensed",sans-serif;margin:0 0 6px;letter-spacing:.01em}
+.sfa p{color:#b9c0c8;margin:0 0 20px;font-size:16px;line-height:1.45}
+.sfa label{display:block;font-size:15px;font-weight:600;margin:14px 0 6px}
+.sfa input{width:100%;box-sizing:border-box;min-height:52px;border-radius:12px;border:1px solid #3a4048;background:#1f2329;color:#fff;font:500 17px Barlow,sans-serif;padding:0 14px}
+.sfa input:focus{outline:3px solid #f2b705;outline-offset:1px;border-color:transparent}
+.sfa .pri{width:100%;min-height:54px;margin-top:20px;border:0;border-radius:14px;background:#d7263d;color:#fff;font:700 19px Barlow,sans-serif;cursor:pointer}
+.sfa .pri:disabled{opacity:.6}
+.sfa .sec{width:100%;min-height:50px;margin-top:10px;border:1px solid #4a515a;border-radius:14px;background:transparent;color:#fff;font:600 17px Barlow,sans-serif;cursor:pointer}
+.sfa .lnk{background:none;border:0;color:#b9c0c8;font:500 15px Barlow,sans-serif;text-decoration:underline;padding:12px 4px;min-height:44px;cursor:pointer}
+.sfa .row{display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
+.sfa .msg{min-height:22px;margin-top:14px;color:#f2b705;font-size:15px}
+.sfa .who{font-size:18px;font-weight:600;color:#fff;word-break:break-all}
+#sf-acct{flex:none;margin-left:auto}
+#sf-acct+.sync{margin-left:10px}
+</style>
 </head>
 <body>
 
-<nav class="top" aria-label="Escolher plano"><button id="f-tab4" aria-pressed="true">Full body · 26 semanas</button><button id="f-tab6" aria-pressed="false">Híbrido (anterior)</button><span class="sync" id="f-sync"><i></i><span>Conectando…</span></span></nav>
+<nav class="top" aria-label="Escolher plano"><button id="f-tab4" aria-pressed="true">Full body · 26 semanas</button><button id="f-tab6" aria-pressed="false">Híbrido (anterior)</button><button id="sf-acct" hidden>Entrar</button><span class="sync" id="f-sync"><i></i><span>Conectando…</span></span></nav>
 <main id="f4"><section id="f-session"></section><div class="fw">
   <section class="f-card wide"><h3>Seis meses, oito fases</h3><p class="small">Cada fase repete o ciclo de 4 semanas do PDF (calibrar, variar, mudar o ritmo, comparar) e muda uma só variável. A, B e C são a base; D e E são extras e ajustam o volume dos outros dias. Toque numa anilha para abrir a sessão.</p><div id="f-cal"></div><div class="key"><span>Anel: a fazer</span><span>Cheia: feita</span><span>Pontilhada: extra</span></div><div class="f-act" id="f-cyc"></div></section>
   <section class="f-card"><h3>Kettlebells</h3><p class="small">Cadastre os pesos que você tem. Calibre cada um separadamente, com poucas repetições fáceis. Enquanto nenhum estiver marcado como carga manejável, o agachamento cálice (02), a remada (04) e o terra (05) ficam desativados.</p><div id="f-kbs"></div><div class="f-row2" style="margin-top:8px"><label for="f-kbin" class="small">Peso</label><input class="f-in" id="f-kbin" type="number" inputmode="decimal" min="1" max="80" step="0.5" placeholder="kg"><button class="btn" id="f-kbadd">Adicionar</button></div></section>
@@ -989,8 +1009,8 @@ $('f-impf').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)r
     if(r.hib)setTimeout(()=>location.reload(),2500)}
   catch(err){$('f-dmsg').textContent=err.message==='formato'?'Este arquivo não tem o formato completo. Abra o app no Claude, toque em Exportar JSON de novo e importe o arquivo novo.':'Não foi possível ler este arquivo. Escolha o .json exportado pelo app.'}};
 $('f-copy').onclick=async()=>{try{await navigator.clipboard.writeText(allJSON());$('f-dmsg').textContent='JSON copiado.'}catch(e){$('f-dmsg').textContent='Não foi possível copiar aqui. Use Exportar JSON.'}};
-let delArm=0;$('f-del').onclick=()=>{if(!delArm){delArm=1;$('f-del').textContent='Toque de novo para apagar tudo';$('f-dmsg').textContent='Isso apaga registros e respostas do plano de 4 semanas, neste aparelho e na sua conta. O programa de 6 meses não é afetado.';setTimeout(()=>{delArm=0;$('f-del').textContent='Apagar histórico'},6000);return}
-  const keys=Object.keys(F.rec);F.rec={};const kbs=F.cfg.kbs;F.cfg=DEF();F.cfg.kbs=kbs;delArm=0;$('f-del').textContent='Apagar histórico';saveLocal();if(col){keys.forEach(k=>col.doc('f4r-'+k).set({}).catch(()=>{}));pCfg()}cur={wk:1,code:'A'};render();$('f-dmsg').textContent='Histórico apagado. Os pesos dos kettlebells foram mantidos.'};
+let delArm=0;$('f-del').onclick=()=>{if(!delArm){delArm=1;$('f-del').textContent='Toque de novo para apagar tudo';$('f-dmsg').textContent='Isso apaga registros e respostas do plano de 26 semanas, neste aparelho e na sua conta. O programa de 6 meses não é afetado.';setTimeout(()=>{delArm=0;$('f-del').textContent='Apagar histórico'},6000);return}
+  const keys=Object.keys(F.rec);F.rec={};const kbs=F.cfg.kbs;F.cfg=DEF();F.cfg.kbs=kbs;delArm=0;$('f-del').textContent='Apagar histórico';saveLocal();window.__sfWipe&&window.__sfWipe();if(col){keys.forEach(k=>col.doc('f4r-'+k).set({}).catch(()=>{}));pCfg()}cur={wk:1,code:'A'};render();$('f-dmsg').textContent='Histórico apagado. Os pesos dos kettlebells foram mantidos.'};
 /* ---------- Abas ---------- */
 function tab(six){$('f4').hidden=six;$('six').hidden=!six;$('f-tab4').setAttribute('aria-pressed',!six);$('f-tab6').setAttribute('aria-pressed',six);window.scrollTo(0,0)}
 $('f-tab4').onclick=()=>tab(false);$('f-tab6').onclick=()=>tab(true);
@@ -1010,6 +1030,69 @@ setSync('Salvo neste aparelho',false);
     if(G)return;if($('f4').contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))pend=true;else render()
   },()=>{clearTimeout(tm);setSync('Sem conexão: salvando neste aparelho',false)});
 }catch(err){setSync('Salvo neste aparelho',true)}})();
+window.__sf={get F(){return F},importState,render,refresh(){cur=nextUndone();render()}};
+})();
+</script>
+<div id="sf-auth" role="dialog" aria-modal="true" aria-labelledby="sf-h" hidden><div class="sfa" id="sf-box"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ---------- Conta Seja Forte (Supabase) ---------- */
+(()=>{
+const SB_URL='',SB_KEY='';   // preencha com a URL e a chave "anon public" do projeto Supabase
+const A=window.__sf,$=id=>document.getElementById(id);
+if(!A||!SB_URL||!SB_KEY||!window.supabase)return;
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let user=null,timer=null,busy=Promise.resolve(),wipe=false,mode='in';
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function sync(t,ok){const e=$('f-sync');if(!e)return;e.className='sync'+(ok?' ok':'');e.lastElementChild.textContent=t}
+function local(){let h=null;try{h=JSON.parse(localStorage.getItem('ph6v2')||'null')}catch(e){}return {f4:{cfg:A.F.cfg,rec:A.F.rec},ph6:h}}
+async function pull(){const {data,error}=await sb.from('estado').select('dados').eq('user_id',user.id).maybeSingle();if(error)throw error;return data&&data.dados}
+function merge(d){if(!d||!d.f4)return {n:0,hib:false};return A.importState({_app:'sejaforte',_estado:d.f4,_hibrido:d.ph6})}
+async function push(){const d=local();const {error}=await sb.from('estado').upsert({user_id:user.id,dados:d,atualizado:new Date().toISOString()});if(error)throw error}
+function run(job){busy=busy.then(job).catch(e=>{console.warn(e);sync(navigator.onLine?'Erro ao sincronizar. Tento de novo na próxima mudança.':'Sem internet: salvo neste aparelho',false)});return busy}
+function refresh(full){return run(async()=>{if(!user)return;sync('Sincronizando…',false);
+  if(wipe){wipe=false;await push()}else{const r=merge(await pull());if(r.hib){location.reload();return}if(r.n||full)A.refresh();await push()}
+  sync('Salvo na sua conta',true)})}
+function later(){if(!user)return;clearTimeout(timer);timer=setTimeout(()=>refresh(false),1500)}
+const orig=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){orig.call(this,k,v);if(this===window.localStorage&&(k==='f4v1'||k==='ph6v2'))later()};
+window.__sfWipe=()=>{wipe=true;later()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user)refresh(false)});
+window.addEventListener('online',()=>user&&refresh(false));
+
+function show(m,msg){mode=m;const b=$('sf-box');const head=`<div class="lg" aria-hidden="true">SF</div><h2 id="sf-h">Seja Forte</h2>`;
+  if(m==='acct'){b.innerHTML=`${head}<p>Você está conectado como</p><p class="who">${esc(user.email)}</p><p>Seus treinos ficam salvos na sua conta e aparecem iguais no celular e no computador.</p><button class="sec" id="sf-out">Sair da conta</button><button class="pri" id="sf-close">Voltar ao treino</button><div class="msg" role="status">${msg||''}</div>`}
+  else if(m==='newpw'){b.innerHTML=`${head}<p>Escolha uma senha nova.</p><form id="sf-f"><label for="sf-p">Senha nova</label><input id="sf-p" type="password" autocomplete="new-password" minlength="8" required><button class="pri" type="submit">Salvar senha</button></form><div class="msg" role="status">${msg||''}</div>`}
+  else{const up=m==='up',fg=m==='forgot';
+    b.innerHTML=`${head}<p>${up?'Crie sua conta para guardar seus treinos e ver tudo em qualquer aparelho.':fg?'Digite seu e-mail. Enviamos um link para criar uma senha nova.':'Entre para ver seus treinos em qualquer aparelho.'}</p>
+    <form id="sf-f"><label for="sf-e">E-mail</label><input id="sf-e" type="email" autocomplete="email" inputmode="email" required>
+    ${fg?'':`<label for="sf-p">Senha${up?' (mínimo 8 caracteres)':''}</label><input id="sf-p" type="password" autocomplete="${up?'new-password':'current-password'}" ${up?'minlength="8"':''} required>`}
+    <button class="pri" type="submit">${up?'Criar conta':fg?'Enviar link':'Entrar'}</button></form>
+    <div class="row">${up||fg?'<button class="lnk" data-m="in">Já tenho conta</button>':'<button class="lnk" data-m="up">Criar conta</button><button class="lnk" data-m="forgot">Esqueci a senha</button>'}</div>
+    <button class="lnk" id="sf-skip">Continuar sem conta (salva só neste aparelho)</button><div class="msg" role="status">${msg||''}</div>`}
+  $('sf-auth').hidden=false;const f=b.querySelector('input');if(f)setTimeout(()=>f.focus(),50)}
+function hide(){$('sf-auth').hidden=true}
+$('sf-box').addEventListener('click',async e=>{const t=e.target;
+  if(t.dataset.m)show(t.dataset.m);
+  if(t.id==='sf-skip'){sessionStorage.setItem('sfSkip','1');hide()}
+  if(t.id==='sf-close')hide();
+  if(t.id==='sf-out'){await run(async()=>{await push()});await sb.auth.signOut();hide()}});
+$('sf-box').addEventListener('submit',async e=>{e.preventDefault();const btn=e.target.querySelector('button[type=submit]'),msg=$('sf-box').querySelector('.msg');btn.disabled=true;msg.textContent='Aguarde…';
+  const em=($('sf-e')||{}).value,pw=($('sf-p')||{}).value;let r;
+  try{
+    if(mode==='in'){r=await sb.auth.signInWithPassword({email:em,password:pw});if(r.error)throw r.error;msg.textContent='';}
+    else if(mode==='up'){r=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});if(r.error)throw r.error;
+      if(!r.data.session){show('in','Conta criada. Abra o e-mail de confirmação que enviamos e depois entre aqui.');return}}
+    else if(mode==='forgot'){r=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});if(r.error)throw r.error;show('in','Se esse e-mail tiver conta, o link chega em alguns minutos.');return}
+    else if(mode==='newpw'){r=await sb.auth.updateUser({password:pw});if(r.error)throw r.error;show('acct','Senha alterada.');return}
+  }catch(err){const m=String(err&&err.message||'');msg.textContent=/Invalid login/i.test(m)?'E-mail ou senha incorretos.':/not confirmed/i.test(m)?'Confirme seu e-mail antes de entrar: veja a mensagem que enviamos.':/already registered/i.test(m)?'Esse e-mail já tem conta. Toque em "Já tenho conta".':/at least|weak/i.test(m)?'Senha fraca: use pelo menos 8 caracteres.':/rate|seconds/i.test(m)?'Muitas tentativas. Espere um minuto e tente de novo.':'Não foi possível agora. Verifique a internet e tente de novo.'}
+  finally{btn.disabled=false}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sf-auth').hidden&&mode==='acct')hide()});
+const acct=$('sf-acct');acct.hidden=false;acct.onclick=()=>user?show('acct'):show('in');
+sb.auth.onAuthStateChange((ev,session)=>{const was=user&&user.id;user=session&&session.user||null;
+  acct.textContent=user?'Conta':'Entrar';acct.setAttribute('aria-label',user?'Conta: '+user.email:'Entrar na conta');
+  if(ev==='PASSWORD_RECOVERY'){show('newpw');return}
+  if(user&&user.id!==was){if(mode!=='newpw')hide();refresh(true)}
+  if(!user){sync('Salvo neste aparelho',true);if(ev==='INITIAL_SESSION'&&!sessionStorage.getItem('sfSkip'))show('in')}});
 })();
 </script>
 </body>
